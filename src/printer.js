@@ -1740,7 +1740,6 @@ function printArgumentsList(path, options, print) {
     return "()";
   }
 
-  const shouldBreak = printed.slice(0, -1).some(hasHardLine);
   const lastArg = util.getLast(path.getValue().arguments);
   // This is just an optimization; I think we could return the
   // conditional group for all function calls, but it's more expensive
@@ -1748,9 +1747,12 @@ function printArgumentsList(path, options, print) {
   const groupLastArg = lastArg.type === "ObjectExpression" ||
         lastArg.type === "ArrayExpression" ||
         lastArg.type === "FunctionExpression" ||
-        lastArg.type === "ArrowFunctionExpression";
+        lastArg.type === "ArrowFunctionExpression" ||
+        lastArg.type === "CallExpression" ||
+        lastArg.type === "NewExpression";
 
   if (groupLastArg) {
+    const shouldBreak = printed.slice(0, -1).some(hasHardLine);
     return conditionalGroup(
       [
         concat([
@@ -1784,6 +1786,7 @@ function printArgumentsList(path, options, print) {
     );
   }
 
+  const shouldBreak = printed.some(hasHardLine);
   return group(
     concat([
       "(",
